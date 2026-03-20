@@ -79,16 +79,6 @@ public:
 		        math::is_close(z, other.z, std::numeric_limits<float>::epsilon()));
 	}
 
-	/**
-	 * @brief Inequality operator
-	 *
-	 */
-	template<coordinates::frame Frame2, coordinates::origin Origin3>
-	[[nodiscard]] constexpr auto operator!=(const Translation& other) const noexcept -> bool
-	{
-		return !(*this == other);
-	}
-
 	friend auto operator<<(std::ostream& os, Translation t) -> std::ostream&
 	{
 		return os << "Translation(" << t.x << ", " << t.y << ", " << t.z << ")";

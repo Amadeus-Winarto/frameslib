@@ -15,7 +15,7 @@ using namespace frame_utils::geometry;
 using namespace frame_utils::math;
 
 template<typename R1, typename R2>
-using can_sum = decltype(std::declval<R1>() + std::declval<R2>());
+concept summable = requires(R1 v1, R2 v2) { v1 + v2; };
 
 constexpr void test_translation()
 {
@@ -48,11 +48,11 @@ constexpr void test_position()
 
 	// Test 3: Addition of positions of same origin but different frames should not compile!
 	constexpr auto p4 = Position<odom_ned> { 1, 3, 5 };
-	static_assert(!boost::is_detected_v<can_sum, decltype(p1), decltype(p4)>);
+	static_assert(!summable<decltype(p1), decltype(p4)>);
 
 	// Test 4: Addition of positions of different origin but same frames should not compile!
 	constexpr auto p5 = Position<base_link> { 1, 3, 5 };
-	static_assert(!boost::is_detected_v<can_sum, decltype(p1), decltype(p5)>);
+	static_assert(!summable<decltype(p1), decltype(p5)>);
 
 	// Test 5: Adding custom origins
 	struct Left_Camera : public Origin
@@ -250,9 +250,15 @@ constexpr void test_rotation_conversions()
 
 		constexpr auto rotation = make_rotation<ENU, NED>(yaw, pitch, roll).value();
 		constexpr auto results = to_ypr_deg(rotation);
-		static_assert(is_close(results.yaw, yaw, std::numeric_limits<float>::epsilon()), "Rotation conversion fails! - Yaw");
-		static_assert(is_close(results.pitch, pitch, std::numeric_limits<float>::epsilon()), "Rotation conversion fails! - Pitch");
-		static_assert(is_close(results.roll, roll, std::numeric_limits<float>::epsilon()), "Rotation conversion fails! - Roll");
+		static_assert(
+			is_close(results.yaw, yaw, std::numeric_limits<float>::epsilon()), "Rotation conversion fails! - Yaw"
+		);
+		static_assert(
+			is_close(results.pitch, pitch, std::numeric_limits<float>::epsilon()), "Rotation conversion fails! - Pitch"
+		);
+		static_assert(
+			is_close(results.roll, roll, std::numeric_limits<float>::epsilon()), "Rotation conversion fails! - Roll"
+		);
 
 		constexpr auto rotation2 = make_rotation<ENU, NED>(results.yaw, results.pitch, results.roll).value();
 		static_assert(rotation == rotation2, "Rotation conversion fails!");
@@ -266,9 +272,16 @@ constexpr void test_rotation_conversions()
 
 		constexpr auto r2 = make_rotation<ENU, NED>(yaw2, pitch2, roll2).value();
 		constexpr auto results2 = to_ypr_deg(r2);
-		static_assert(is_close(results2.yaw, yaw2, std::numeric_limits<float>::epsilon()), "Rotation conversion fails! - Yaw");
-		static_assert(is_close(results2.pitch, pitch2, std::numeric_limits<float>::epsilon()), "Rotation conversion fails! - Pitch");
-		static_assert(is_close(results2.roll, roll2, std::numeric_limits<float>::epsilon()), "Rotation conversion fails! - Roll");
+		static_assert(
+			is_close(results2.yaw, yaw2, std::numeric_limits<float>::epsilon()), "Rotation conversion fails! - Yaw"
+		);
+		static_assert(
+			is_close(results2.pitch, pitch2, std::numeric_limits<float>::epsilon()),
+			"Rotation conversion fails! - Pitch"
+		);
+		static_assert(
+			is_close(results2.roll, roll2, std::numeric_limits<float>::epsilon()), "Rotation conversion fails! - Roll"
+		);
 
 		constexpr auto r2_b = make_rotation<ENU, NED>(results2.yaw, results2.pitch, results2.roll).value();
 		static_assert(r2 == r2_b, "Rotation conversion fails!");
@@ -284,8 +297,12 @@ constexpr void test_rotation_conversions()
 		constexpr auto results = to_ypr_deg(rotation);
 
 		static_assert(is_close(results.yaw, yaw, 0.000001), "Rotation conversion fails! - Yaw");
-		static_assert(is_close(results.pitch, pitch, std::numeric_limits<float>::epsilon()), "Rotation conversion fails! - Pitch");
-		static_assert(is_close(results.roll, roll, std::numeric_limits<float>::epsilon()), "Rotation conversion fails! - Roll");
+		static_assert(
+			is_close(results.pitch, pitch, std::numeric_limits<float>::epsilon()), "Rotation conversion fails! - Pitch"
+		);
+		static_assert(
+			is_close(results.roll, roll, std::numeric_limits<float>::epsilon()), "Rotation conversion fails! - Roll"
+		);
 
 		constexpr auto rotation2 = make_rotation<ENU, NED>(results.yaw, results.pitch, results.roll).value();
 		static_assert(rotation == rotation2, "Rotation conversion fails!");

@@ -1,8 +1,8 @@
 #pragma once
+#include <cmath>
 #include <numbers>
 #include <ostream>
 #include "frames/coordinate_system/frame_convention.h"
-#include <cmath>
 #include "frames/math.h"
 
 namespace frame_utils::geometry
@@ -183,20 +183,6 @@ public:
 		         math::is_close(x, -other.getX(), std::numeric_limits<float>::epsilon()) &&
 		         math::is_close(y, -other.getY(), std::numeric_limits<float>::epsilon()) &&
 		         math::is_close(z, -other.getZ(), std::numeric_limits<float>::epsilon())));
-	}
-
-	/**
-	 * @brief Returns true if the two rotations are not equal
-	 *
-	 * @tparam FC3
-	 * @tparam FC4
-	 * @param other
-	 * @return bool
-	 */
-	template<coordinates::convention FC3, coordinates::convention FC4>
-	[[nodiscard]] constexpr auto operator!=(Rotation<FC3, FC4> other) const noexcept -> bool
-	{
-		return !(*this == other);
 	}
 
 	friend auto operator<<(std::ostream& os, Rotation rot) -> std::ostream&
