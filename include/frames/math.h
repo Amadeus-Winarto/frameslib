@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cmath>
 #include <concepts>
 #include <limits>
 #include <numbers>
@@ -55,7 +56,7 @@ template<typename T>
 	requires std::is_arithmetic_v<T>
 auto constexpr is_close(T x, T y) -> bool
 {
-	return abs(x - y) <= std::numeric_limits<T>::epsilon();
+	return std::abs(x - y) <= std::numeric_limits<T>::epsilon();
 }
 
 /**
@@ -65,7 +66,7 @@ auto constexpr is_close(T x, T y) -> bool
 template<std::floating_point T, std::floating_point Q>
 auto constexpr is_close(T x, T y, Q epsilon) -> bool
 {
-	return abs(x - y) <= epsilon;
+	return std::abs(x - y) <= epsilon;
 }
 
 } // namespace frame_utils::math

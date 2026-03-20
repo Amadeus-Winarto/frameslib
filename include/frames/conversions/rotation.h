@@ -1,10 +1,7 @@
 #pragma once
 
-#include <boost/outcome.hpp>
-#include <boost/outcome/result.hpp>
-#include <boost/outcome/success_failure.hpp>
-
 #include <cmath>
+#include <expected>
 #include "frames/coordinate_system/frame_convention.h"
 #include "frames/geometry/error_code.h"
 #include "frames/geometry/rotation.h"
@@ -26,18 +23,21 @@ struct YPR_Rad
 	double roll;
 };
 
+template<typename T>
+using Expected = std::expected<T, error_code::RotationConstructionErrc>;
+
 /**
  * @brief Factory function for creating a rotation from a quaternion
  *
  */
 template<coordinates::convention FrameConvention1, coordinates::convention FrameConvention2>
 [[nodiscard]] constexpr auto make_rotation(double w, double x, double y, double z) noexcept
-	-> boost::outcome_v2::result<Rotation<FrameConvention1, FrameConvention2>>
+	-> Expected<Rotation<FrameConvention1, FrameConvention2>>
 {
 	const auto results = Rotation<FrameConvention1, FrameConvention2> { w, x, y, z };
 
 	if (math::is_close(results.norm(), 0., std::numeric_limits<float>::epsilon())) {
-		return error_code::RotationConstructionErrc::NonUnitQuaternion;
+		return std::unexpected(error_code::RotationConstructionErrc::NonUnitQuaternion);
 	}
 
 	return results.normalised();
@@ -49,12 +49,12 @@ template<coordinates::convention FrameConvention1, coordinates::convention Frame
  */
 template<coordinates::convention FrameConvention1, coordinates::convention FrameConvention2, typename Quaternion>
 [[nodiscard]] constexpr auto make_rotation(const Quaternion& quat) noexcept
-	-> boost::outcome_v2::result<Rotation<FrameConvention1, FrameConvention2>>
+	-> Expected<Rotation<FrameConvention1, FrameConvention2>>
 {
 	const auto results = Rotation<FrameConvention1, FrameConvention2> { quat.w, quat.x, quat.y, quat.z };
 
 	if (math::is_close(results.norm(), 0., std::numeric_limits<float>::epsilon())) {
-		return error_code::RotationConstructionErrc::NonUnitQuaternion;
+		return std::unexpected(error_code::RotationConstructionErrc::NonUnitQuaternion);
 	}
 
 	return results.normalised();
@@ -67,7 +67,7 @@ template<coordinates::convention FrameConvention1, coordinates::convention Frame
  */
 template<coordinates::convention FrameConvention1, coordinates::convention FrameConvention2>
 [[nodiscard]] constexpr auto make_rotation(double yaw, double pitch, double roll)
-	-> boost::outcome_v2::result<Rotation<FrameConvention1, FrameConvention2>>
+	-> Expected<Rotation<FrameConvention1, FrameConvention2>>
 {
 	const auto roll_rad = math::deg2rad(roll);
 	const auto pitch_rad = math::deg2rad(pitch);
@@ -85,7 +85,7 @@ template<coordinates::convention FrameConvention1, coordinates::convention Frame
 		                                               cy * sp * cr + sy * cp * sr, sy * cp * cr - cy * sp * sr };
 
 	if (math::is_close(results.norm(), 0., std::numeric_limits<float>::epsilon())) {
-		return error_code::RotationConstructionErrc::NonUnitQuaternion;
+		return std::unexpected(error_code::RotationConstructionErrc::NonUnitQuaternion);
 	}
 
 	return results.normalised();
@@ -96,8 +96,7 @@ template<coordinates::convention FrameConvention1, coordinates::convention Frame
  *
  */
 template<coordinates::convention FrameConvention1, coordinates::convention FrameConvention2>
-[[nodiscard]] constexpr auto make_rotation(const YPR_Deg& ypr)
-	-> boost::outcome_v2::result<Rotation<FrameConvention1, FrameConvention2>>
+[[nodiscard]] constexpr auto make_rotation(const YPR_Deg& ypr) -> Expected<Rotation<FrameConvention1, FrameConvention2>>
 {
 	return make_rotation<FrameConvention1, FrameConvention2>(ypr.yaw, ypr.pitch, ypr.roll);
 }
@@ -107,8 +106,7 @@ template<coordinates::convention FrameConvention1, coordinates::convention Frame
  *
  */
 template<coordinates::convention FrameConvention1, coordinates::convention FrameConvention2>
-[[nodiscard]] constexpr auto make_rotation(const YPR_Rad& ypr)
-	-> boost::outcome_v2::result<Rotation<FrameConvention1, FrameConvention2>>
+[[nodiscard]] constexpr auto make_rotation(const YPR_Rad& ypr) -> Expected<Rotation<FrameConvention1, FrameConvention2>>
 {
 	return make_rotation<FrameConvention1, FrameConvention2>(
 		math::rad2deg(ypr.yaw), math::rad2deg(ypr.pitch), math::rad2deg(ypr.roll)

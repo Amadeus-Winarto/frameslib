@@ -113,7 +113,7 @@ constexpr auto test_rotations() -> void
 	// Test 7a: Factory function from quaternion
 	constexpr auto maybeCustom_ENUtoNED1 = make_rotation<ENU, NED>(0., sqrt2 / 2, sqrt2 / 2, 0.);
 	static_assert(
-		!maybeCustom_ENUtoNED1.has_failure(),
+		maybeCustom_ENUtoNED1.has_value(),
 		"Rotation factory function fails! - Pre-condition violation triggered despite no violation"
 	);
 	static_assert(
@@ -124,7 +124,7 @@ constexpr auto test_rotations() -> void
 	// Test 7b: Factory function from yaw pitch roll
 	constexpr auto maybeCustom_ENUtoNED2 = make_rotation<ENU, NED>(90., 0., 180.);
 	static_assert(
-		!maybeCustom_ENUtoNED2.has_failure(),
+		maybeCustom_ENUtoNED2.has_value(),
 		"Rotation factory function fails! - Pre-condition violation triggered despite no violation"
 	);
 	static_assert(
@@ -134,7 +134,7 @@ constexpr auto test_rotations() -> void
 
 	constexpr auto maybeCustom_NEDtoENU = make_rotation<NED, ENU>(90., 0., 180.);
 	static_assert(
-		!maybeCustom_NEDtoENU.has_failure(),
+		maybeCustom_NEDtoENU.has_value(),
 		"Rotation factory function fails! - Pre-condition violation triggered despite no violation"
 	);
 	static_assert(
@@ -146,7 +146,7 @@ constexpr auto test_rotations() -> void
 	// https://www.mathworks.com/help/aerotbx/ug/angle2quat.html
 	constexpr auto check1 = make_rotation<ENU, NED>(rad2deg(0.7854), rad2deg(0.1), rad2deg(0.));
 	constexpr auto check2 = make_rotation<ENU, NED>(0.9227, -0.0191, 0.0462, 0.3822);
-	static_assert(!check1.has_failure());
+	static_assert(check1.has_value());
 	static_assert(is_close(check1.value().getW(), check2.value().getW(), 0.00001));
 	static_assert(is_close(check1.value().getX(), check2.value().getX(), 0.0001));
 	static_assert(is_close(check1.value().getY(), check2.value().getY(), 0.0001));

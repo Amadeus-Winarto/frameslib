@@ -1,8 +1,7 @@
-#include "frames/conversions/rotation.h"
+#include <iostream>
+
 #include "frames/coordinate_system/origin.h"
 #include "frames/frames.h"
-#include "frames/geometry/position.h"
-#include "frames/geometry/rotation.h"
 #include "frames/geometry/translation.h"
 
 /**

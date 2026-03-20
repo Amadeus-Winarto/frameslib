@@ -1,6 +1,4 @@
-#ifndef FRAME_UTILS_H
-#define FRAME_UTILS_H
-
+#pragma once
 #include "frames/coordinate_system/frame.h"
 #include "frames/coordinate_system/frame_convention.h"
 #include "frames/coordinate_system/geodetic/geodetic.h"
@@ -75,6 +73,4 @@ constexpr auto toNed(const Geodetic& geodetic, const Geodetic& reference) -> Pos
 {
 	return toNed(toEnu(geodetic, reference));
 }
-} // namespace frame_utils
-
-#endif
+}
