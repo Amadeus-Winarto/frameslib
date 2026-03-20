@@ -1,6 +1,6 @@
 # `frames` - A Frames Library for C++
 
-`frames` is a templated **C++17** compile-time library that provides compile-time analysis of origins, frame conventions, and frames.
+`frames` is a templated **C++23** compile-time library that provides compile-time analysis of origins, frame conventions, and frames.
 
 Features:
 
@@ -145,13 +145,13 @@ Note that only unit quaternions truly represent orientation. Hence, please use t
 
 ```cpp
 constexpr auto make_rotation(double w, double x, double y, double z) noexcept
- -> boost::outcome_v2::result<Rotation<FrameConvention1, FrameConvention2>>;
+ -> std::expected<Rotation<FrameConvention1, FrameConvention2>, RotationConstructionErrc>;
 constexpr auto make_rotation(double yaw, double pitch, double roll)
- -> boost::outcome_v2::result<Rotation<FrameConvention1, FrameConvention2>>;
+ -> std::expected<Rotation<FrameConvention1, FrameConvention2>, RotationConstructionErrc>;
 constexpr auto make_rotation(const YPR_Deg& rpy)
- -> boost::outcome_v2::result<Rotation<FrameConvention1, FrameConvention2>>;
+ -> std::expected<Rotation<FrameConvention1, FrameConvention2>, RotationConstructionErrc>;
 constexpr auto make_rotation(const YPR_Rad& rpy)
- -> boost::outcome_v2::result<Rotation<FrameConvention1, FrameConvention2>>;
+ -> std::expected<Rotation<FrameConvention1, FrameConvention2>, RotationConstructionErrc>;
 
 constexpr auto to_ypr_deg(const Rotation<FrameConvention1, FrameConvention2>& rotation)
  -> YPR_Deg;
@@ -161,7 +161,7 @@ constexpr auto to_ypr_rad(const Rotation<FrameConvention1, FrameConvention2>& ro
 
 Notes:
 
-1. For `make_rotation`, the return type is `boost::outcome_v2::result<Rotation<FrameConvention1, FrameConvention2>>`. Refer to `example_4` for how to use it.
+1. For `make_rotation`, the return type is `std::expected<Rotation<FrameConvention1, FrameConvention2>, RotationConstructionErrc>`. Use `.value()` to extract the rotation, or check `.has_value()` before accessing.
 2. Overload 2 of `make_rotation` which takes 3 parameters takes them in degrees.
 3. Yaw Pitch Roll intrinsic rotation is used, contrary to [ROS REP 103](https://www.ros.org/reps/rep-0103.html#rotation-representation) preference. Refer to the [Rotation Convention](#rotation-convention) section for the explanation.
 
@@ -207,12 +207,7 @@ For a more detailed explanation, please refer to [this](https://dominicplein.med
 
 ## Other Utilities
 
-Due to the need for compile-time checks and the lack of `constexpr` support from the C++ Standard Library, several `constexpr` math functions are thus implemented:
+With C++23, most `<cmath>` functions are `constexpr`, so the library now uses the standard library directly for trigonometric and math operations. A few utility functions remain in the `frame_utils::math` namespace:
 
-1. Angle converions: `rad2deg`, `deg2rad`
-2. Exponents: `exp`, `sqrt`
-3. Trigonometric functions: `sin`, `cos`, `tan`
-4. Inverse trig. functions: `asin`, `acos`, `atan2`
-5. Miscellaneous: `abs`, `is_close`
-
-This can be separated out into a separate compile-time math library if need be. For now, however, the purpose is only to support the implementation of `frames`. All the math utility functions can be found in the `frame_utils::math` namespace.
+1. Angle conversions: `rad2deg`, `deg2rad`
+2. Comparison: `is_close`
