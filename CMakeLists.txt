@@ -6,8 +6,9 @@ project(
   "A frames library for working with frames and coordinate system"
 )
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(Boost REQUIRED)
 find_package(roscpp QUIET)
@@ -30,7 +31,7 @@ endif()
 add_compile_options(-fconstexpr-depth=4096 -Wall -Wextra -Wpedantic -O3)
 
 add_library(${PROJECT_NAME} tests/src/tests.cpp)
-target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_17)
+target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_23)
 target_link_libraries(${PROJECT_NAME} Boost::headers)
 
 if(roscpp_FOUND)

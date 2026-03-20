@@ -1,7 +1,6 @@
 #pragma once
 
 #include "frames/conversions/rotation.h"
-#include "frames/coordinate_system/frame.h"
 #include "frames/coordinate_system/frame_convention.h"
 #include "frames/geometry/rotation.h"
 

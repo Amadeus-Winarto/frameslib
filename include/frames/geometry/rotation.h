@@ -1,10 +1,6 @@
-#ifndef FRAME_UTIlS_GEOMETRY_ROTATION_H
-#define FRAME_UTIlS_GEOMETRY_ROTATION_H
-
-#include <type_traits>
-
+#pragma once
+#include <ostream>
 #include "frames/coordinate_system/frame_convention.h"
-#include "frames/geometry/error_code.h"
 #include "frames/math.h"
 
 namespace frame_utils::geometry
@@ -185,16 +181,15 @@ public:
 	template<typename FC3, typename FC4>
 	[[nodiscard]] constexpr auto operator==(Rotation<FC3, FC4> other) const noexcept -> bool
 	{
-		return (std::is_same_v<FrameConvention1, FC3> && std::is_same_v<FrameConvention2, FC4>) &&(
-			(math::is_close(w, other.getW(), std::numeric_limits<float>::epsilon()) &&
-		     math::is_close(x, other.getX(), std::numeric_limits<float>::epsilon()) &&
-		     math::is_close(y, other.getY(), std::numeric_limits<float>::epsilon()) &&
-		     math::is_close(z, other.getZ(), std::numeric_limits<float>::epsilon())) ||
-			(math::is_close(w, -other.getW(), std::numeric_limits<float>::epsilon()) &&
-		     math::is_close(x, -other.getX(), std::numeric_limits<float>::epsilon()) &&
-		     math::is_close(y, -other.getY(), std::numeric_limits<float>::epsilon()) &&
-		     math::is_close(z, -other.getZ(), std::numeric_limits<float>::epsilon()))
-		);
+		return (std::is_same_v<FrameConvention1, FC3> && std::is_same_v<FrameConvention2, FC4>) &&
+		       ((math::is_close(w, other.getW(), std::numeric_limits<float>::epsilon()) &&
+		         math::is_close(x, other.getX(), std::numeric_limits<float>::epsilon()) &&
+		         math::is_close(y, other.getY(), std::numeric_limits<float>::epsilon()) &&
+		         math::is_close(z, other.getZ(), std::numeric_limits<float>::epsilon())) ||
+		        (math::is_close(w, -other.getW(), std::numeric_limits<float>::epsilon()) &&
+		         math::is_close(x, -other.getX(), std::numeric_limits<float>::epsilon()) &&
+		         math::is_close(y, -other.getY(), std::numeric_limits<float>::epsilon()) &&
+		         math::is_close(z, -other.getZ(), std::numeric_limits<float>::epsilon())));
 	}
 
 	/**
@@ -256,5 +251,3 @@ constexpr auto FRDtoFLU = FLUtoFRD.inverse();
 constexpr auto FRDtoRDF = Rotation<coordinates::FRD, coordinates::RDF> { 0.5, 0.5, 0.5, 0.5 };
 constexpr auto RDFtoFRD = FRDtoRDF.inverse();
 }
-
-#endif // FRAME_UTILS_COORDINATES_GEOMETRY_ROTATION_HPP

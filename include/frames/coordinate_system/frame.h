@@ -1,5 +1,4 @@
-#ifndef FRAME_UTIlS_COORDINATE_SYSTEM_FRAME_H
-#define FRAME_UTIlS_COORDINATE_SYSTEM_FRAME_H
+#pragma once
 
 #include "frames/coordinate_system/frame_convention.h"
 #include "frames/coordinate_system/origin.h"
@@ -53,4 +52,3 @@ struct is_frame<Frame<Origin, FrameConvention>> : std::true_type
 template<typename T>
 constexpr bool is_frame_v = is_frame<T>::value;
 }
-#endif

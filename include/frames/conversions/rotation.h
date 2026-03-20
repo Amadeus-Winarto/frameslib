@@ -4,6 +4,7 @@
 #include <boost/outcome/result.hpp>
 #include <boost/outcome/success_failure.hpp>
 
+#include "frames/geometry/error_code.h"
 #include "frames/geometry/rotation.h"
 #include "frames/math.h"
 

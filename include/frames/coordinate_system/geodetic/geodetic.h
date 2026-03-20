@@ -1,11 +1,7 @@
-#ifndef FRAME_UTIlS_COORDINATE_SYSTEM_GEODETIC_GEODETIC_H
-#define FRAME_UTIlS_COORDINATE_SYSTEM_GEODETIC_GEODETIC_H
-
-#include <type_traits>
+#pragma once
 
 #include "frames/coordinate_system/frame.h"
 #include "frames/coordinate_system/geodetic/constants.h"
-#include "frames/coordinate_system/origin.h"
 #include "frames/geometry/position.h"
 #include "frames/math.h"
 
@@ -180,5 +176,3 @@ constexpr auto toEnu(geometry::Position<ecef> coords, Geodetic reference) -> geo
 	return { xEast, yNorth, zUp };
 }
 } // namespace frame_utils::coordinates::geodetic::details
-
-#endif

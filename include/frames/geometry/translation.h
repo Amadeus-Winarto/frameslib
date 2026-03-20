@@ -1,6 +1,4 @@
-#ifndef FRAME_UTILS_GEOMETRY_TRANSLATION_H
-#define FRAME_UTILS_GEOMETRY_TRANSLATION_H
-
+#pragma once
 #include <ostream>
 #include <type_traits>
 #include <boost/type_traits/is_detected.hpp>
@@ -32,7 +30,7 @@ public:
 	constexpr Translation(double x, double y, double z) :
 		x(x),
 		y(y),
-		z(z) {};
+		z(z) { };
 
 	[[nodiscard]] constexpr auto getX() const noexcept
 	{
@@ -140,4 +138,3 @@ template<typename OriginA, typename OriginB, typename FrameConvention>
 }
 
 } // namespace frame_utils::geometry
-#endif
