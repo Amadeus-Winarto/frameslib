@@ -1,16 +1,11 @@
 #pragma once
 
-#include <limits>
 #include <boost/outcome.hpp>
 #include <boost/outcome/result.hpp>
 #include <boost/outcome/success_failure.hpp>
 
 #include "frames/geometry/rotation.h"
 #include "frames/math.h"
-
-#include "geometry_msgs/Quaternion.h"
-#include "geometry_msgs/QuaternionStamped.h"
-#include "tf2/LinearMath/Quaternion.h"
 
 namespace frame_utils::geometry
 {
@@ -131,11 +126,11 @@ template<typename FrameConvention1, typename FrameConvention2>
 	if (math::is_close(math::abs(sinp), 1.0)) {
 		// Gimbal lock: roll and yaw are coupled, only their sum/difference
 		// is determinable. Convention: set roll = 0, absorb into yaw.
-		const auto pitch = sinp > 0 ? -math::detail::pi<double>() / 2
-		                            :  math::detail::pi<double>() / 2;
+		const auto pitch = sinp > 0 ? -math::detail::pi<double>() / 2 : math::detail::pi<double>() / 2;
 		const auto yaw = math::atan2(
 			rotation.getW() * rotation.getZ() - rotation.getX() * rotation.getY(),
-			0.5 - rotation.getX() * rotation.getX() - rotation.getZ() * rotation.getZ());
+			0.5 - rotation.getX() * rotation.getX() - rotation.getZ() * rotation.getZ()
+		);
 		return { math::rad2deg(yaw), math::rad2deg(pitch), 0.0 };
 	}
 

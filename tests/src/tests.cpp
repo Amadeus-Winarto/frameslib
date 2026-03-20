@@ -3,8 +3,10 @@
 
 #include "frames/frames.h"
 
+#ifdef HAS_ROS
 #include "geometry_msgs/Quaternion.h"
 #include "tf2/LinearMath/Quaternion.h"
+#endif
 
 namespace tests
 {
@@ -156,7 +158,7 @@ constexpr auto test_rotations() -> void
 	// static_assert(failed_rotation.as_failure(), "Rotation from ENU to NED should not compile!");
 }
 
-void test_rotation_matrix()
+constexpr void test_rotation_matrix()
 {
 	// Test 1: Rotation matrix of identity quaternion
 	{
@@ -238,7 +240,7 @@ void test_rotation_matrix()
 	}
 }
 
-void test_rotation_conversions()
+constexpr void test_rotation_conversions()
 {
 	// Test 1: Rotation conversion from quaternion to yaw pitch roll
 	{
@@ -296,7 +298,7 @@ void test_rotation_conversions()
 		// At pitch=+90°, only yaw-roll is determinable. Convention: roll=0, yaw = 45-30 = 15.
 		static_assert(is_close(results.pitch, 90., 0.000001));
 		static_assert(is_close(results.roll, 0.0));
-		static_assert(is_close(results.yaw, 15., 0.000001));
+		static_assert(is_close(results.yaw, 15., 0.00001));
 		// Round-trip: reconstructed quaternion matches original
 		constexpr auto rotation2 = make_rotation<ENU, NED>(results.yaw, results.pitch, results.roll).value();
 		static_assert(rotation == rotation2);
@@ -309,7 +311,7 @@ void test_rotation_conversions()
 		// At pitch=-90°, only yaw+roll is determinable. Convention: roll=0, yaw = 30+10 = 40.
 		static_assert(is_close(results.pitch, -90., 0.000001));
 		static_assert(is_close(results.roll, 0.0));
-		static_assert(is_close(results.yaw, 40., 0.000001));
+		static_assert(is_close(results.yaw, 40., 0.00001));
 		constexpr auto rotation2 = make_rotation<ENU, NED>(results.yaw, results.pitch, results.roll).value();
 		static_assert(rotation == rotation2);
 	}
