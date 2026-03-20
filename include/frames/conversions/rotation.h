@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cmath>
 #include <expected>
 #include "frames/coordinate_system/frame_convention.h"

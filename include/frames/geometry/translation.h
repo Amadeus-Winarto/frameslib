@@ -1,7 +1,6 @@
 #pragma once
 #include <ostream>
 #include <type_traits>
-#include <boost/type_traits/is_detected.hpp>
 
 #include "frames/coordinate_system/frame.h"
 #include "frames/coordinate_system/frame_convention.h"
