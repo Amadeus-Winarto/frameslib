@@ -1,6 +1,8 @@
 #pragma once
+#include <numbers>
 #include <ostream>
 #include "frames/coordinate_system/frame_convention.h"
+#include <cmath>
 #include "frames/math.h"
 
 namespace frame_utils::geometry
@@ -78,7 +80,7 @@ public:
 	 */
 	[[nodiscard]] constexpr auto norm() const noexcept -> double
 	{
-		return math::sqrt(this->norm2());
+		return std::sqrt(this->norm2());
 	}
 
 	/**
@@ -219,7 +221,7 @@ template<coordinates::convention FrameConvention1, coordinates::convention Frame
 	return { scale * rot.getW(), scale * rot.getX(), scale * rot.getY(), scale * rot.getZ() };
 }
 
-static constexpr auto sqrt2 = math::sqrt(2);
+static constexpr auto sqrt2 = std::numbers::sqrt2_v<double>;
 
 /**
  * @brief Pre-defined conversions. Use this when you want to convert between two standard frames.

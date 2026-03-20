@@ -3,6 +3,7 @@
 #include "frames/coordinate_system/frame.h"
 #include "frames/coordinate_system/geodetic/constants.h"
 #include "frames/geometry/position.h"
+#include <cmath>
 #include "frames/math.h"
 
 namespace frame_utils::coordinates::geodetic
@@ -53,7 +54,7 @@ using namespace math;
 static constexpr auto computePrimeVerticalRadiusOfCurvature(const double lat)
 {
 	using namespace constants::wgs84;
-	return a / math::sqrt(1 - e_sq * math::sin(lat) * math::sin(lat));
+	return a / std::sqrt(1 - e_sq * std::sin(lat) * std::sin(lat));
 }
 
 /**
@@ -72,8 +73,8 @@ constexpr auto toEcef(Geodetic geodetic) -> geometry::Position<coordinates::ecef
 
 	const auto N = computePrimeVerticalRadiusOfCurvature(phi);
 
-	return { (N + alt) * cos(phi) * cos(lambda), (N + alt) * cos(phi) * sin(lambda),
-		     ((1 - e_sq) * N + alt) * sin(phi) };
+	return { (N + alt) * std::cos(phi) * std::cos(lambda), (N + alt) * std::cos(phi) * std::sin(lambda),
+		     ((1 - e_sq) * N + alt) * std::sin(phi) };
 }
 
 /**
@@ -92,17 +93,17 @@ constexpr auto toGeodetic(geometry::Position<ecef> ecef) -> Geodetic
 	const auto z = ecef.getZ();
 
 	constexpr auto eps = e_sq / (1.0 - e_sq);
-	const auto p = sqrt(x * x + y * y);
-	const auto q = math::atan2((z * a), (p * b));
-	const auto sin_q = sin(q);
-	const auto cos_q = cos(q);
+	const auto p = std::sqrt(x * x + y * y);
+	const auto q = std::atan2((z * a), (p * b));
+	const auto sin_q = std::sin(q);
+	const auto cos_q = std::cos(q);
 	const auto sin_q_3 = sin_q * sin_q * sin_q;
 	const auto cos_q_3 = cos_q * cos_q * cos_q;
-	const auto phi = atan2((z + eps * b * sin_q_3), (p - e_sq * a * cos_q_3));
-	const auto lambda = atan2(y, x);
+	const auto phi = std::atan2((z + eps * b * sin_q_3), (p - e_sq * a * cos_q_3));
+	const auto lambda = std::atan2(y, x);
 	const auto N = computePrimeVerticalRadiusOfCurvature(phi);
 
-	return { rad2deg(phi), rad2deg(lambda), (p / cos(phi)) - N };
+	return { rad2deg(phi), rad2deg(lambda), (p / std::cos(phi)) - N };
 }
 
 /**
@@ -126,10 +127,10 @@ constexpr auto toEcef(geometry::Position<odom> coords, Geodetic reference) -> ge
 	const auto y0 = reference_ecef.getY();
 	const auto z0 = reference_ecef.getZ();
 
-	const auto sin_lambda = sin(lambda);
-	const auto cos_lambda = cos(lambda);
-	const auto cos_phi = cos(phi);
-	const auto sin_phi = sin(phi);
+	const auto sin_lambda = std::sin(lambda);
+	const auto cos_lambda = std::cos(lambda);
+	const auto cos_phi = std::cos(phi);
+	const auto sin_phi = std::sin(phi);
 
 	const auto xd = -sin_lambda * xEast - sin_phi * cos_lambda * yNorth + cos_phi * cos_lambda * zUp;
 	const auto yd = cos_lambda * xEast - sin_phi * sin_lambda * yNorth + cos_phi * sin_lambda * zUp;
@@ -160,10 +161,10 @@ constexpr auto toEnu(geometry::Position<ecef> coords, Geodetic reference) -> geo
 	const auto phi = deg2rad(reference.getLat());
 	const auto lambda = deg2rad(reference.getLon());
 
-	const auto sin_lambda = sin(lambda);
-	const auto cos_lambda = cos(lambda);
-	const auto cos_phi = cos(phi);
-	const auto sin_phi = sin(phi);
+	const auto sin_lambda = std::sin(lambda);
+	const auto cos_lambda = std::cos(lambda);
+	const auto cos_phi = std::cos(phi);
+	const auto sin_phi = std::sin(phi);
 
 	const auto xd = x - x0;
 	const auto yd = y - y0;

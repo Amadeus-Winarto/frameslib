@@ -4,6 +4,7 @@
 #include <boost/outcome/result.hpp>
 #include <boost/outcome/success_failure.hpp>
 
+#include <cmath>
 #include "frames/coordinate_system/frame_convention.h"
 #include "frames/geometry/error_code.h"
 #include "frames/geometry/rotation.h"
@@ -72,12 +73,12 @@ template<coordinates::convention FrameConvention1, coordinates::convention Frame
 	const auto pitch_rad = math::deg2rad(pitch);
 	const auto yaw_rad = math::deg2rad(yaw);
 
-	const auto cr = math::cos(roll_rad * 0.5);
-	const auto sr = math::sin(roll_rad * 0.5);
-	const auto cp = math::cos(pitch_rad * 0.5);
-	const auto sp = math::sin(pitch_rad * 0.5);
-	const auto cy = math::cos(yaw_rad * 0.5);
-	const auto sy = math::sin(yaw_rad * 0.5);
+	const auto cr = std::cos(roll_rad * 0.5);
+	const auto sr = std::sin(roll_rad * 0.5);
+	const auto cp = std::cos(pitch_rad * 0.5);
+	const auto sp = std::sin(pitch_rad * 0.5);
+	const auto cy = std::cos(yaw_rad * 0.5);
+	const auto sy = std::sin(yaw_rad * 0.5);
 
 	const auto results =
 		Rotation<FrameConvention1, FrameConvention2> { cy * cp * cr + sy * sp * sr, cy * cp * sr - sy * sp * cr,
@@ -125,11 +126,11 @@ template<coordinates::convention FrameConvention1, coordinates::convention Frame
 	// pitch (y-axis rotation) — check first for gimbal lock
 	const auto sinp = 2 * (rotation.getX() * rotation.getZ() - rotation.getW() * rotation.getY());
 
-	if (math::is_close(math::abs(sinp), 1.0)) {
+	if (math::is_close(std::abs(sinp), 1.0)) {
 		// Gimbal lock: roll and yaw are coupled, only their sum/difference
 		// is determinable. Convention: set roll = 0, absorb into yaw.
-		const auto pitch = sinp > 0 ? -math::detail::pi<double>() / 2 : math::detail::pi<double>() / 2;
-		const auto yaw = math::atan2(
+		const auto pitch = sinp > 0 ? -std::numbers::pi_v<double> / 2 : std::numbers::pi_v<double> / 2;
+		const auto yaw = std::atan2(
 			rotation.getW() * rotation.getZ() - rotation.getX() * rotation.getY(),
 			0.5 - rotation.getX() * rotation.getX() - rotation.getZ() * rotation.getZ()
 		);
@@ -139,15 +140,15 @@ template<coordinates::convention FrameConvention1, coordinates::convention Frame
 	// roll (x-axis rotation)
 	const auto sinr_cosp = (rotation.getW() * rotation.getX() + rotation.getY() * rotation.getZ());
 	const auto cosr_cosp = 0.5 - (rotation.getX() * rotation.getX() + rotation.getY() * rotation.getY());
-	const auto roll = math::atan2(sinr_cosp, cosr_cosp);
+	const auto roll = std::atan2(sinr_cosp, cosr_cosp);
 
 	// pitch (normal case)
-	const auto pitch = math::asin(-sinp);
+	const auto pitch = std::asin(-sinp);
 
 	// yaw (z-axis rotation)
 	const auto siny_cosp = (rotation.getW() * rotation.getZ() + rotation.getX() * rotation.getY());
 	const auto cosy_cosp = 0.5 - (rotation.getY() * rotation.getY() + rotation.getZ() * rotation.getZ());
-	const auto yaw = math::atan2(siny_cosp, cosy_cosp);
+	const auto yaw = std::atan2(siny_cosp, cosy_cosp);
 	return { math::rad2deg(yaw), math::rad2deg(pitch), math::rad2deg(roll) };
 }
 
