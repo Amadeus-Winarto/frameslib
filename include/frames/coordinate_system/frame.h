@@ -1,5 +1,6 @@
 #pragma once
 
+#include <type_traits>
 #include "frames/coordinate_system/frame_convention.h"
 #include "frames/coordinate_system/origin.h"
 
@@ -28,12 +29,9 @@ namespace frame_utils::coordinates
  * @tparam Origin
  * @tparam FrameConvention
  */
-template<typename Origin, typename FrameConvention>
+template<origin Origin, convention FrameConvention>
 struct Frame
-{
-	static_assert(is_origin_v<Origin>, "Frame must be created with a valid origin!");
-	static_assert(is_convention_v<FrameConvention>, "Frame must be created with a valid frame convention!");
-};
+{ };
 
 using odom = Frame<World, ENU>;
 using odom_ned = Frame<World, NED>;
@@ -41,14 +39,17 @@ using base_link = Frame<Vehicle, FLU>;
 using base_link_ned = Frame<Vehicle, FRD>;
 using ecef = Frame<Earth, ECEF>;
 
-template<typename>
-struct is_frame : std::false_type
-{ };
+namespace detail
+{
+	template<typename T>
+	struct is_frame : std::false_type
+	{ };
 
-template<typename Origin, typename FrameConvention>
-struct is_frame<Frame<Origin, FrameConvention>> : std::true_type
-{ };
+	template<origin O, convention C>
+	struct is_frame<Frame<O, C>> : std::true_type
+	{ };
+}
 
 template<typename T>
-constexpr bool is_frame_v = is_frame<T>::value;
+concept frame = detail::is_frame<T>::value;
 }

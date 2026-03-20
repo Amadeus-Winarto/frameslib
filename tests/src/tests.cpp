@@ -1,6 +1,6 @@
 #include <iostream>
-#include <limits>
 
+#include "frames/conversions/rotation.h"
 #include "frames/frames.h"
 
 #ifdef HAS_ROS
@@ -58,7 +58,7 @@ constexpr void test_position()
 	struct Left_Camera : public Origin
 	{ };
 
-	static_assert(is_origin_v<Left_Camera>, "Creation of custom origin fails!");
+	static_assert(origin<Left_Camera>, "Creation of custom origin fails!");
 	using LeftCamOptical = Frame<Left_Camera, RDF>;
 
 	// Defines an object that is 2m to the right and 3m in front of the left

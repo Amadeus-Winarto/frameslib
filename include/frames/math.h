@@ -1,6 +1,7 @@
 #ifndef FRAME_UTILS_MATH_H
 #define FRAME_UTILS_MATH_H
 
+#include <concepts>
 #include <limits>
 #include <type_traits>
 
@@ -48,7 +49,7 @@ constexpr auto asin_series(T x, T sum, int n, T t) -> T;
 template<typename T>
 constexpr auto atan_sum(T x, T sum, int n) -> T;
 
-template<typename T, typename = std::enable_if_t<std::is_floating_point_v<T>>>
+template<std::floating_point T>
 constexpr auto atan(T x) -> T;
 } // namespace frame_utils::math::detail
 
@@ -58,7 +59,7 @@ namespace frame_utils::math
  * @brief Floating-point radian to degree
  *
  */
-template<typename T, typename = std::enable_if_t<std::is_floating_point_v<T>>>
+template<std::floating_point T>
 constexpr auto rad2deg(T x) -> T
 {
 	return x * 180 / detail::pi<T>();
@@ -68,7 +69,7 @@ constexpr auto rad2deg(T x) -> T
  * @brief Integral radian to degree
  *
  */
-template<typename T, typename = std::enable_if_t<std::is_integral_v<T>>>
+template<std::integral T>
 constexpr auto rad2deg(T x) -> double
 {
 	return x * 180.0 / detail::pi<double>();
@@ -82,7 +83,7 @@ constexpr auto rad2deg(T x) -> double
  * @param x
  * @return T
  */
-template<typename T, typename = std::enable_if_t<std::is_floating_point_v<T>>>
+template<std::floating_point T>
 constexpr auto deg2rad(T x) -> T
 {
 	return x * detail::pi<T>() / 180;
@@ -92,7 +93,7 @@ constexpr auto deg2rad(T x) -> T
  * @brief Integral degree to radian
  *
  */
-template<typename T, typename = std::enable_if_t<std::is_integral_v<T>>>
+template<std::integral T>
 constexpr auto deg2rad(T x) -> double
 {
 	return x * detail::pi<double>() / 180.0;
@@ -102,7 +103,8 @@ constexpr auto deg2rad(T x) -> double
  * @brief Absolute function
  *
  */
-template<typename T, typename = std::enable_if_t<std::is_arithmetic_v<T>>>
+template<typename T>
+	requires std::is_arithmetic_v<T>
 auto constexpr abs(T x) -> T
 {
 	return x >= 0 ? x : x < 0 ? -x : x; // Last case is for nan
@@ -112,7 +114,8 @@ auto constexpr abs(T x) -> T
  * @brief Comparison function
  *
  */
-template<typename T, typename = std::enable_if_t<std::is_arithmetic_v<T>>>
+template<typename T>
+	requires std::is_arithmetic_v<T>
 auto constexpr is_close(T x, T y) -> bool
 {
 	return abs(x - y) <= std::numeric_limits<T>::epsilon();
@@ -122,7 +125,7 @@ auto constexpr is_close(T x, T y) -> bool
  * @brief Comparison function with user-provided precision
  *
  */
-template<typename T, typename Q, typename = std::enable_if_t<std::is_floating_point_v<T> && std::is_floating_point_v<Q>>>
+template<std::floating_point T, std::floating_point Q>
 auto constexpr is_close(T x, T y, Q epsilon) -> bool
 {
 	return abs(x - y) <= epsilon;
@@ -148,7 +151,7 @@ auto constexpr sqrt(T x) -> double
  * @param x
  * @return T
  */
-template<typename T, typename = std::enable_if_t<std::is_floating_point_v<T>>>
+template<std::floating_point T>
 constexpr auto exp(T x) -> T
 {
 	return detail::exp(x, T { 1 }, T { 1 }, 2, x);
@@ -160,7 +163,7 @@ constexpr auto exp(T x) -> T
  * @param x
  * @return double
  */
-template<typename T, typename = std::enable_if_t<std::is_integral_v<T>>>
+template<std::integral T>
 constexpr auto exp(T x) -> double
 {
 	return detail::exp<double>(x, 1.0, 1.0, 2, x);
@@ -172,7 +175,7 @@ constexpr auto exp(T x) -> double
  * @param x
  * @return constexpr T
  */
-template<typename T, typename = std::enable_if_t<std::is_floating_point_v<T>>>
+template<std::floating_point T>
 constexpr auto sin(T x) -> T
 {
 	return detail::trig_series(x, x, T { 6 }, 4, -1, x * x * x);
@@ -184,7 +187,7 @@ constexpr auto sin(T x) -> T
  * @param x
  * @return constexpr double
  */
-template<typename T, typename = std::enable_if_t<std::is_integral_v<T>>>
+template<std::integral T>
 constexpr auto sin(T x) -> double
 {
 	return sin<double>(x);
@@ -196,7 +199,7 @@ constexpr auto sin(T x) -> double
  * @param x
  * @return constexpr T
  */
-template<typename T, typename = std::enable_if_t<std::is_floating_point_v<T>>>
+template<std::floating_point T>
 constexpr auto cos(T x) -> T
 {
 	return detail::trig_series(x, T { 1 }, T { 2 }, 3, -1, x * x);
@@ -208,7 +211,7 @@ constexpr auto cos(T x) -> T
  * @param x
  * @return constexpr double
  */
-template<typename T, typename = std::enable_if_t<std::is_integral_v<T>>>
+template<std::integral T>
 constexpr auto cos(T x) -> double
 {
 	return detail::trig_series<double>(x, 1.0, 2.0, 3, -1, static_cast<double>(x) * static_cast<double>(x));
@@ -221,7 +224,7 @@ constexpr auto cos(T x) -> double
  * @param x
  * @return constexpr T
  */
-template<typename T, typename = std::enable_if_t<std::is_floating_point_v<T>>>
+template<std::floating_point T>
 constexpr auto tan(T x) -> T
 {
 	return sin(x) / cos(x);
@@ -234,7 +237,7 @@ constexpr auto tan(T x) -> T
  * @param x
  * @return constexpr double
  */
-template<typename T, typename = std::enable_if_t<std::is_integral_v<T>>>
+template<std::integral T>
 constexpr auto tan(T x) -> double
 {
 	return sin(x) / cos(x);
@@ -248,7 +251,7 @@ constexpr auto tan(T x) -> double
  * @param x
  * @return T
  */
-template<typename T, typename = std::enable_if_t<std::is_floating_point_v<T>>>
+template<std::floating_point T>
 constexpr auto asin(T x) -> T
 {
 	return x == T { -1 }  ? detail::pi<double>() / T { -2 }
@@ -264,7 +267,7 @@ constexpr auto asin(T x) -> T
  * @param x
  * @return double
  */
-template<typename T, typename = std::enable_if_t<std::is_integral_v<T>>>
+template<std::integral T>
 constexpr auto asin(T x) -> double
 {
 	return asin<double>(x);
@@ -278,7 +281,7 @@ constexpr auto asin(T x) -> double
  * @param x
  * @return T
  */
-template<typename T, typename = std::enable_if_t<std::is_floating_point_v<T>>>
+template<std::floating_point T>
 constexpr auto acos(T x) -> T
 {
 	return x == T { -1 }  ? static_cast<T>(detail::pi<double>())
@@ -294,7 +297,7 @@ constexpr auto acos(T x) -> T
  * @param x
  * @return double
  */
-template<typename T, typename = std::enable_if_t<std::is_integral_v<T>>>
+template<std::integral T>
 constexpr auto acos(T x) -> double
 {
 	return acos<double>(x);
@@ -309,7 +312,7 @@ constexpr auto acos(T x) -> double
  * @param y
  * @return T
  */
-template<typename T, typename = std::enable_if_t<std::is_floating_point_v<T>>>
+template<std::floating_point T>
 constexpr auto atan2(T numerator, T denominator) -> T
 {
 	const auto y = numerator;
@@ -331,7 +334,7 @@ constexpr auto atan2(T numerator, T denominator) -> T
  * @param y
  * @return T
  */
-template<typename T, typename = std::enable_if_t<std::is_integral_v<T>>>
+template<std::integral T>
 constexpr auto atan2(T numerator, T denominator) -> double
 {
 	return atan2(static_cast<double>(numerator), static_cast<double>(denominator));
@@ -394,7 +397,7 @@ constexpr auto asin_series(T x, T sum, int n, T t) -> T
  *
  * Source: https://blasingame.engr.tamu.edu/z_zCourse_Archive/P620_18C/P620_zReference/PDF_Txt_Hst_Apr_Cmp_(1955).pdf
  */
-template<typename T, typename>
+template<std::floating_point T>
 constexpr auto atan(T x) -> T
 {
 	constexpr auto a1 = 0.9999993329;

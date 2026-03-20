@@ -4,6 +4,7 @@
 #include <boost/outcome/result.hpp>
 #include <boost/outcome/success_failure.hpp>
 
+#include "frames/coordinate_system/frame_convention.h"
 #include "frames/geometry/error_code.h"
 #include "frames/geometry/rotation.h"
 #include "frames/math.h"
@@ -28,7 +29,7 @@ struct YPR_Rad
  * @brief Factory function for creating a rotation from a quaternion
  *
  */
-template<typename FrameConvention1, typename FrameConvention2>
+template<coordinates::convention FrameConvention1, coordinates::convention FrameConvention2>
 [[nodiscard]] constexpr auto make_rotation(double w, double x, double y, double z) noexcept
 	-> boost::outcome_v2::result<Rotation<FrameConvention1, FrameConvention2>>
 {
@@ -45,7 +46,7 @@ template<typename FrameConvention1, typename FrameConvention2>
  * @brief Factory function for creating a rotation from a quaternion
  *
  */
-template<typename FrameConvention1, typename FrameConvention2, typename Quaternion>
+template<coordinates::convention FrameConvention1, coordinates::convention FrameConvention2, typename Quaternion>
 [[nodiscard]] constexpr auto make_rotation(const Quaternion& quat) noexcept
 	-> boost::outcome_v2::result<Rotation<FrameConvention1, FrameConvention2>>
 {
@@ -63,7 +64,7 @@ template<typename FrameConvention1, typename FrameConvention2, typename Quaterni
  *
  * Source: https://www.sedris.org/wg8home/Documents/WG80485.pdf
  */
-template<typename FrameConvention1, typename FrameConvention2>
+template<coordinates::convention FrameConvention1, coordinates::convention FrameConvention2>
 [[nodiscard]] constexpr auto make_rotation(double yaw, double pitch, double roll)
 	-> boost::outcome_v2::result<Rotation<FrameConvention1, FrameConvention2>>
 {
@@ -93,7 +94,7 @@ template<typename FrameConvention1, typename FrameConvention2>
  * @brief Factory function for creating a rotation from yaw-pitch-roll angles (degrees)
  *
  */
-template<typename FrameConvention1, typename FrameConvention2>
+template<coordinates::convention FrameConvention1, coordinates::convention FrameConvention2>
 [[nodiscard]] constexpr auto make_rotation(const YPR_Deg& ypr)
 	-> boost::outcome_v2::result<Rotation<FrameConvention1, FrameConvention2>>
 {
@@ -104,7 +105,7 @@ template<typename FrameConvention1, typename FrameConvention2>
  * @brief Factory function for creating a rotation from yaw-pitch-roll angles (radian)
  *
  */
-template<typename FrameConvention1, typename FrameConvention2>
+template<coordinates::convention FrameConvention1, coordinates::convention FrameConvention2>
 [[nodiscard]] constexpr auto make_rotation(const YPR_Rad& ypr)
 	-> boost::outcome_v2::result<Rotation<FrameConvention1, FrameConvention2>>
 {
@@ -118,7 +119,7 @@ template<typename FrameConvention1, typename FrameConvention2>
  *
  * Source: https://www.sedris.org/wg8home/Documents/WG80485.pdf
  */
-template<typename FrameConvention1, typename FrameConvention2>
+template<coordinates::convention FrameConvention1, coordinates::convention FrameConvention2>
 [[nodiscard]] constexpr auto to_ypr_deg(const Rotation<FrameConvention1, FrameConvention2>& rotation) -> YPR_Deg
 {
 	// pitch (y-axis rotation) — check first for gimbal lock
@@ -154,7 +155,7 @@ template<typename FrameConvention1, typename FrameConvention2>
  * @brief Extract yaw pitch roll angles (radian)
  *
  */
-template<typename FrameConvention1, typename FrameConvention2>
+template<coordinates::convention FrameConvention1, coordinates::convention FrameConvention2>
 [[nodiscard]] constexpr auto to_ypr_rad(const Rotation<FrameConvention1, FrameConvention2>& rotation) -> YPR_Rad
 {
 	const auto in_deg = to_ypr_deg(rotation);
@@ -165,7 +166,7 @@ template<typename FrameConvention1, typename FrameConvention2>
  * @brief Convert to rotation matrix
  *
  */
-template<typename FrameConvention1, typename FrameConvention2>
+template<coordinates::convention FrameConvention1, coordinates::convention FrameConvention2>
 [[nodiscard]] constexpr auto to_rotmat(const Rotation<FrameConvention1, FrameConvention2>& rotation)
 	-> std::array<std::array<double, 3>, 3>
 {

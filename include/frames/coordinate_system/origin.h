@@ -17,6 +17,9 @@ namespace frame_utils::coordinates
 struct Origin
 { };
 
+template<typename T>
+concept origin = std::is_base_of_v<Origin, T>;
+
 struct Map : Origin
 { };
 
@@ -29,14 +32,7 @@ struct Earth : Origin
 struct Vehicle : Origin
 { };
 
-struct __ArbitraryOrigin : coordinates::Origin
+struct __ArbitraryOrigin : Origin
 { };
 
-template<typename T>
-struct is_origin : std::is_base_of<Origin, T>
-
-{ };
-
-template<typename T>
-constexpr bool is_origin_v = is_origin<T>::value;
 }

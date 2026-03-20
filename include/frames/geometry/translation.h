@@ -4,6 +4,8 @@
 #include <boost/type_traits/is_detected.hpp>
 
 #include "frames/coordinate_system/frame.h"
+#include "frames/coordinate_system/frame_convention.h"
+#include "frames/coordinate_system/origin.h"
 #include "frames/math.h"
 
 namespace frame_utils::geometry
@@ -15,12 +17,9 @@ namespace frame_utils::geometry
  *
  * @tparam Frame
  */
-template<typename Frame1, typename Origin2>
+template<coordinates::frame Frame1, coordinates::origin Origin2>
 class Translation
 {
-	static_assert(coordinates::is_frame_v<Frame1>, "Translation must be created with a valid frame!");
-	static_assert(coordinates::is_origin_v<Origin2>, "Translation must be created with a valid origin!");
-
 private:
 	double x {};
 	double y {};
@@ -71,10 +70,10 @@ public:
 	 * @brief Equality operator
 	 *
 	 */
-	template<typename Frame2, typename Origin3>
+	template<coordinates::frame Frame2, coordinates::origin Origin3>
 	[[nodiscard]] constexpr auto operator==(const Translation<Frame2, Origin3>& other) const noexcept -> bool
 	{
-		return std::is_same_v<Frame1, Frame2> && std::is_same_v<Origin2, Origin3> &&
+		return (std::is_same_v<Frame1, Frame2> && std::is_same_v<Origin2, Origin3>) &&
 		       (math::is_close(x, other.x, std::numeric_limits<float>::epsilon()) &&
 		        math::is_close(y, other.y, std::numeric_limits<float>::epsilon()) &&
 		        math::is_close(z, other.z, std::numeric_limits<float>::epsilon()));
@@ -84,7 +83,7 @@ public:
 	 * @brief Inequality operator
 	 *
 	 */
-	template<typename Frame2, typename Origin3>
+	template<coordinates::frame Frame2, coordinates::origin Origin3>
 	[[nodiscard]] constexpr auto operator!=(const Translation& other) const noexcept -> bool
 	{
 		return !(*this == other);
@@ -102,7 +101,7 @@ public:
  * @brief Scaling of a translation
  *
  */
-template<typename Frame, typename Origin>
+template<coordinates::frame Frame, coordinates::origin Origin>
 [[nodiscard]] constexpr auto operator*(double scale, const Translation<Frame, Origin>& t) -> Translation<Frame, Origin>
 {
 	return { t.getX() * scale, t.getY() * scale, t.getZ() * scale };
@@ -112,17 +111,14 @@ template<typename Frame, typename Origin>
  * @brief Addition of two translations with different origins
  *
  */
-template<typename Origin1, typename Origin2, typename Origin3, typename FrameConvention>
+template<
+	coordinates::origin Origin1, coordinates::origin Origin2, coordinates::origin Origin3,
+	coordinates::convention FrameConvention>
 [[nodiscard]] constexpr auto operator+(
 	const Translation<coordinates::Frame<Origin1, FrameConvention>, Origin2>& t1,
 	const Translation<coordinates::Frame<Origin2, FrameConvention>, Origin3>& t2
 ) -> Translation<coordinates::Frame<Origin1, FrameConvention>, Origin3>
 {
-	static_assert(coordinates::is_origin_v<Origin1>);
-	static_assert(coordinates::is_origin_v<Origin2>);
-	static_assert(coordinates::is_origin_v<Origin3>);
-	static_assert(coordinates::is_convention_v<FrameConvention>);
-
 	return { t1.getX() + t2.getX(), t1.getY() + t2.getY(), t1.getZ() + t2.getZ() };
 }
 
@@ -130,7 +126,7 @@ template<typename Origin1, typename Origin2, typename Origin3, typename FrameCon
  * @brief Inverse of a translation changes the direction.
  *
  */
-template<typename OriginA, typename OriginB, typename FrameConvention>
+template<coordinates::origin OriginA, coordinates::origin OriginB, coordinates::convention FrameConvention>
 [[nodiscard]] constexpr auto inverse(const Translation<coordinates::Frame<OriginA, FrameConvention>, OriginB>& t)
 	-> Translation<coordinates::Frame<OriginB, FrameConvention>, OriginA>
 {

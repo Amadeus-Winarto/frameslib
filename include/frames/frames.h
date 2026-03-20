@@ -1,14 +1,12 @@
 #ifndef FRAME_UTILS_H
 #define FRAME_UTILS_H
 
-#include "frames/conversions/rotation.h"
-#include "frames/conversions/unsafe_conversions.h"
 #include "frames/coordinate_system/frame.h"
 #include "frames/coordinate_system/frame_convention.h"
 #include "frames/coordinate_system/geodetic/geodetic.h"
+#include "frames/coordinate_system/origin.h"
 #include "frames/geometry/position.h"
 #include "frames/geometry/rotation.h"
-#include "frames/math.h"
 
 namespace frame_utils::coordinates
 {
@@ -23,15 +21,16 @@ using geometry::Rotation;
  * @param pos The position to rotate
  * @return Position<Frame2>
  */
-template<
-	typename Origin, typename FC1, typename FC2, typename = std::enable_if_t<is_origin_v<Origin>>,
-	typename = std::enable_if_t<is_convention_v<FC1>>, typename = std::enable_if_t<is_convention_v<FC2>>>
+template<origin Origin, convention FC1, convention FC2>
 [[nodiscard]] constexpr auto operator*(Rotation<FC1, FC2> rot, Position<Frame<Origin, FC1>> pos) noexcept
 	-> Position<Frame<Origin, FC2>>
 {
-	const auto results = (static_cast<Rotation<__ArbitraryConvention, __ArbitraryConvention>>(rot.conjugate()
-	)(Rotation<__ArbitraryConvention, __ArbitraryConvention> { 0, pos.getX(), pos.getY(), pos.getZ() })
-	)(static_cast<Rotation<__ArbitraryConvention, __ArbitraryConvention>>(rot));
+	const auto results =
+		(static_cast<Rotation<__ArbitraryConvention, __ArbitraryConvention>>(rot.conjugate())(Rotation<
+																							  __ArbitraryConvention,
+																							  __ArbitraryConvention> {
+			0, pos.getX(), pos.getY(),
+			pos.getZ() }))(static_cast<Rotation<__ArbitraryConvention, __ArbitraryConvention>>(rot));
 
 	return Position<Frame<Origin, FC2>> { results.getX(), results.getY(), results.getZ() };
 }

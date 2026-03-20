@@ -17,17 +17,10 @@ namespace frame_utils::geometry
  * @tparam FrameConvention1
  * @tparam FrameConvention2
  */
-template<typename FrameConvention1, typename FrameConvention2>
+template<coordinates::convention FrameConvention1, coordinates::convention FrameConvention2>
 class Rotation
 
 {
-	static_assert(
-		coordinates::is_convention_v<FrameConvention1>, "Rotation must be created with a valid frame convention!"
-	);
-	static_assert(
-		coordinates::is_convention_v<FrameConvention2>, "Rotation must be created with a valid frame convention!"
-	);
-
 private:
 	double w = 1.0;
 	double x = 0.0;
@@ -42,9 +35,7 @@ public:
 		z(z)
 	{ }
 
-	template<
-		typename FC3, typename FC4, typename = std::enable_if_t<coordinates::is_convention_v<FC3>>,
-		typename = std::enable_if_t<coordinates::is_convention_v<FC4>>>
+	template<coordinates::convention FC3, coordinates::convention FC4>
 	[[nodiscard]] explicit constexpr operator Rotation<FC3, FC4>() const noexcept
 	{
 		return { w, x, y, z };
@@ -131,7 +122,7 @@ public:
 	 * @param rot
 	 * @return Rotation<FrameConvention1, FrameConvention3>
 	 */
-	template<typename FrameConvention3, typename = std::enable_if_t<coordinates::is_convention_v<FrameConvention3>>>
+	template<coordinates::convention FrameConvention3>
 	[[nodiscard]] constexpr auto operator*(Rotation<FrameConvention2, FrameConvention3> other) const noexcept
 		-> Rotation<FrameConvention1, FrameConvention3>
 	{
@@ -152,7 +143,7 @@ public:
 	 * @param rot
 	 * @return Rotation<FrameConvention1, FrameConvention3>
 	 */
-	template<typename FrameConvention3, typename = std::enable_if_t<coordinates::is_convention_v<FrameConvention3>>>
+	template<coordinates::convention FrameConvention3>
 	[[nodiscard]] constexpr auto operator()(Rotation<FrameConvention2, FrameConvention3> rot) const noexcept
 		-> Rotation<FrameConvention1, FrameConvention3>
 	{
@@ -178,7 +169,7 @@ public:
 	 * @param other
 	 * @return bool
 	 */
-	template<typename FC3, typename FC4>
+	template<coordinates::convention FC3, coordinates::convention FC4>
 	[[nodiscard]] constexpr auto operator==(Rotation<FC3, FC4> other) const noexcept -> bool
 	{
 		return (std::is_same_v<FrameConvention1, FC3> && std::is_same_v<FrameConvention2, FC4>) &&
@@ -200,7 +191,7 @@ public:
 	 * @param other
 	 * @return bool
 	 */
-	template<typename FC3, typename FC4>
+	template<coordinates::convention FC3, coordinates::convention FC4>
 	[[nodiscard]] constexpr auto operator!=(Rotation<FC3, FC4> other) const noexcept -> bool
 	{
 		return !(*this == other);
@@ -221,7 +212,7 @@ public:
  * @param rot
  * @return Rotation<FrameConvention1, FrameConvention2>
  */
-template<typename FrameConvention1, typename FrameConvention2>
+template<coordinates::convention FrameConvention1, coordinates::convention FrameConvention2>
 [[nodiscard]] constexpr auto operator*(double scale, Rotation<FrameConvention1, FrameConvention2> rot) noexcept
 	-> Rotation<FrameConvention1, FrameConvention2>
 {

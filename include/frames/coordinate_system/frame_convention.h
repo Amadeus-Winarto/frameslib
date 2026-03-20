@@ -47,11 +47,7 @@ struct ECEF : FrameConvention
 struct __ArbitraryConvention : FrameConvention
 { };
 
-template<typename T>
-struct is_convention : std::is_base_of<FrameConvention, T>
-{ };
-
-template<typename T>
-constexpr bool is_convention_v = is_convention<T>::value;
+template<class T>
+concept convention = std::is_base_of_v<FrameConvention, T>;
 
 }
